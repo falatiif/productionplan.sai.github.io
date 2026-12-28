@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Production Plan B1 &amp; B2 - PT Summit Adyawinsa</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- SheetJS (xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .dropzone-active {
+      border-color: #06b6d4 !important;
+      background-color: #ecfeff !important;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      #mainScrollArea {
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased overflow-hidden">
+
+  <!-- App Shell -->
+  <div class="flex h-screen w-full overflow-hidden">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/60 z-30 hidden lg:hidden no-print"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl no-print">
+      <!-- Brand Header -->
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-slate-950 font-black text-base shadow-md shrink-0">
+            SA
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-extrabold text-sm text-white truncate">PPIC Plan B1 &amp; B2</h1>
+            <p class="text-[11px] text-cyan-400 font-semibold truncate">PT Summit Adyawinsa</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1.5 rounded-lg cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Menu List -->
+      <nav class="flex-1 overflow-y-auto p-3 space-y-1.5">
+        <p class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menu Utama</p>
+
+        <!-- 1. Ringkasan Semua Line -->
+        <button onclick="selectMenu('ALL')" id="nav-ALL" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+          <i class="fa-solid fa-chart-pie w-4 text-center"></i>
+          <span class="truncate">Ringkasan Semua Line</span>
+        </button>
+
+        <!-- 2. Daftar Menu Line (Dinamis dari LINE_GROUPS) -->
+        <div id="sidebarLineMenus" class="pt-1 space-y-1"></div>
+
+        <!-- 3. Histori Semua Line -->
+        <div class="pt-2 border-t border-slate-800/80 mt-2">
+          <p class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Audit &amp; Arsip</p>
+          <button onclick="selectMenu('HISTORY')" id="nav-HISTORY" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer">
+            <span class="flex items-center gap-2.5 truncate">
+              <i class="fa-solid fa-clock-rotate-left w-4 text-center"></i>
+              <span class="truncate">Histori Semua Line</span>
+            </span>
+            <span id="historyCountBadge" class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-800 text-cyan-400">0</span>
+          </button>
+        </div>
+
+        <!-- Role Access Card -->
+        <div class="pt-3 border-t border-slate-800/80 mt-3">
+          <p class="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Hak Akses Pengguna</p>
+          <div id="roleStatusCard" class="mx-1 p-3 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5" id="sidebarRoleLabel">
+                <i class="fa-solid fa-eye text-amber-400"></i> Mode Produksi
+              </span>
+              <span id="sidebarRoleBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">Read-Only</span>
+            </div>
+            <p class="text-[10px] text-slate-400 leading-snug" id="sidebarRoleDesc">Hanya dapat melihat jadwal &amp; problem. Login PPIC untuk mengubah data.</p>
+            <button onclick="openRoleModal()" id="btnSidebarRoleSwitch" class="w-full py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+              <i class="fa-solid fa-lock-open mr-1"></i> Masuk sebagai PPIC
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="p-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="syncStatusText">Siap (Local)</span>
+        </span>
+        <span class="font-mono text-slate-500">v3.0</span>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+
+      <!-- Top Header -->
+      <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20 shadow-xs no-print">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer shrink-0">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="pageHeaderTitle" class="text-base sm:text-xl font-extrabold text-slate-900 truncate">Ringkasan Semua Line</h2>
+              <span id="headerDatePill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200">22 Des 26</span>
+            </div>
+            <p id="pageHeaderSubtitle" class="text-xs text-slate-500 truncate mt-0.5">PT Summit Adyawinsa — Monitoring gabungan Line A1-1 hingga A1-4</p>
+          </div>
+        </div>
+
+        <div id="headerActions" class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="openRoleModal()" id="btnHeaderRole" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 transition cursor-pointer">
+            <i class="fa-solid fa-user-shield"></i>
+            <span id="headerRoleText">Produksi (View Only)</span>
+          </button>
+          <button onclick="openAddRowModal()" id="btnHeaderAddRow" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-bold rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-plus"></i>
+            <span>Tambah Data</span>
+          </button>
+          <button onclick="exportCurrentViewCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+            <i class="fa-solid fa-file-excel"></i>
+            <span>Export CSV</span>
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition cursor-pointer">
+            <i class="fa-solid fa-print"></i>
+            <span>Cetak</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Workspace -->
+      <main id="mainScrollArea" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
+
+        <!-- Print-Only Banner -->
+        <div class="hidden print:flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4">
+          <div>
+            <h1 class="text-xl font-black text-slate-900">PRODUCTION PLAN B1 &amp; B2</h1>
+            <p class="text-xs font-semibold text-slate-600">PT Summit Adyawinsa — <span id="printLineLabel">SEMUA LINE</span></p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500">Tanggal Aktif</p>
+            <p class="text-base font-extrabold text-slate-900" id="printDateLabel">22 Des 26</p>
+          </div>
+        </div>
+
+        <!-- KPI Section -->
+        <section id="kpiSection" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <!-- Total Plan -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Plan</span>
+              <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-bullseye text-sm"></i></span>
+            </div>
+            <div>
+              <p id="kpiTotalPlan" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</p>
+              <p id="kpiScopeLabel" class="text-[11px] text-slate-500 mt-0.5">Gabungan Line A1-1..4 (pcs)</p>
+            </div>
+          </div>
+
+          <!-- Total Actual & Achievement -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Aktual</span>
+              <span id="kpiAchievement" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">0%</span>
+            </div>
+            <div>
+              <p id="kpiTotalActual" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</p>
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+                <div id="kpiProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Total Time -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Time</span>
+              <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-regular fa-clock text-sm"></i></span>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span id="kpiTotalTime">0</span> <span class="text-sm font-bold text-slate-500">jam</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Total waktu produksi</p>
+            </div>
+          </div>
+
+          <!-- Active Jobs & Avg GSPH -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Job Aktif</span>
+              <span class="w-8 h-8 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center"><i class="fa-solid fa-layer-group text-sm"></i></span>
+            </div>
+            <div>
+              <p class="text-2xl sm:text-3xl font-extrabold text-slate-900"><span id="kpiActiveJobs">0</span> <span class="text-sm font-bold text-slate-500">JO</span></p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Rata-rata GSPH: <b id="kpiAvgGsph" class="text-slate-700">0</b></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Page Container -->
+        <div id="mainContentContainer" class="space-y-5"></div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal: Role Login (PPIC vs Produksi) -->
+  <div id="roleModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h2 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-cyan-400"></i> Akses PPIC / Produksi
+        </h2>
+        <button onclick="closeModal('roleModal')" class="text-slate-400 hover:text-white transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600">
+          <p class="font-bold text-slate-800 mb-1">Aturan Hak Akses:</p>
+          <ul class="list-disc pl-4 space-y-0.5">
+            <li><b>Tim PPIC</b>: Dapat upload Excel, tambah/edit/hapus jadwal, dan kelola problem.</li>
+            <li><b>Tim Produksi</b>: Hanya dapat melihat (Read-Only).</li>
+          </ul>
+        </div>
+        <div id="ppicLoginSection" class="space-y-3">
+          <form onsubmit="loginAsPPIC(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Masukkan PIN Tim PPIC</label>
+              <input type="password" id="ppicPinInput" placeholder="Masukkan PIN Rahasia" autocomplete="off" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none text-center tracking-widest font-bold" />
+              <p class="text-[10px] text-slate-400 mt-1 text-center">Akses terbatas khusus Tim PPIC</p>
+            </div>
+            <button type="submit" class="w-full py-2 text-sm font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow transition cursor-pointer">
+              <i class="fa-solid fa-lock-open mr-1"></i> Aktifkan Mode PPIC
+            </button>
+          </form>
+        </div>
+        <div id="ppicLogoutSection" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold text-center">
+            <i class="fa-solid fa-circle-check mr-1"></i> Saat ini Anda masuk sebagai <b>Tim PPIC</b> (Akses Penuh).
+          </div>
+          <button onclick="switchToProduksi()" class="w-full py-2 text-sm font-bold text-amber-900 bg-amber-200 hover:bg-amber-300 rounded-xl transition cursor-pointer">
+            <i class="fa-solid fa-eye mr-1"></i> Beralih ke Mode Produksi (Read-Only)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Plan Row -->
+  <div id="planModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h2 id="planModalTitle" class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-plus text-cyan-400"></i> Tambah Baris Job
+        </h2>
+        <button onclick="closeModal('planModal')" class="text-slate-400 hover:text-white transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="savePlanRow(event)" class="p-5 space-y-3.5 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="editRowId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Line / MC *</label>
+            <select id="formMC" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Shift *</label>
+            <select id="formShift" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+              <option value="MALAM">Shift Malam</option>
+              <option value="PAGI">Shift Pagi</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Part No *</label>
+            <input type="text" id="formPartNo" required placeholder="65751-TG4-T000-50" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Proses</label>
+            <input type="text" id="formProses" placeholder="4/5" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none text-center" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Part Name *</label>
+          <input type="text" id="formPartName" required placeholder="C/MBR, RR FLOOR" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">JOB 1</label>
+            <input type="text" id="formJob1" placeholder="STPN221226-055" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">JOB 2</label>
+            <input type="text" id="formJob2" placeholder="Opsional" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">PLAN</label>
+            <input type="number" id="formPlan" min="0" value="300" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none text-right" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Actual</label>
+            <input type="number" id="formActual" min="0" value="0" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none text-right" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">TIME (jam)</label>
+            <input type="number" id="formTime" min="0" step="0.5" value="1" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none text-right" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">GSPH</label>
+            <input type="number" id="formGsph" min="0" value="250" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-cyan-500 focus:outline-none text-right" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal('planModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold text-white bg-cyan-600 hover:bg-cyan-700 rounded-xl shadow transition cursor-pointer">Simpan Jadwal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Problem per Line -->
+  <div id="problemModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
+      <div class="bg-rose-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h2 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-amber-300"></i> Tambah Problem Line
+        </h2>
+        <button onclick="closeModal('problemModal')" class="text-rose-200 hover:text-white transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form onsubmit="saveProblemRow(event)" class="p-5 space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Line *</label>
+            <select id="probLine" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none">
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Urgensi *</label>
+            <select id="probSeverity" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none">
+              <option value="Tinggi">Tinggi (Stop Line)</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Rendah">Rendah</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Judul / Kategori Problem *</label>
+          <input type="text" id="probTitle" required placeholder="Contoh: Material belum issue / Dies trouble" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Detail &amp; Rencana Tindak Lanjut *</label>
+          <textarea id="probDesc" rows="3" required placeholder="Jelaskan kendala & tindakan PIC..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" onclick="closeModal('problemModal')" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow transition cursor-pointer">Simpan Problem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: History Detail Viewer -->
+  <div id="historyDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+        <h2 class="font-bold text-base flex items-center gap-2">
+          <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Detail Riwayat Impor Excel
+        </h2>
+        <button onclick="closeModal('historyDetailModal')" class="text-slate-400 hover:text-white transition cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="historyDetailBody" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-bold text-white bg-slate-900 border border-slate-700">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastMsg">Berhasil</span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ==================== KONSTANTA & DATA AWAL ====================
+    const LINE_GROUPS = {
+      'A1': { label: 'Line A1', badge: 'A1-1..4', subLines: ['A1-1', 'A1-2', 'A1-3', 'A1-4'], icon: 'fa-industry' },
+      'A2': { label: 'Line A2', badge: 'A2-1..4', subLines: ['A2-1', 'A2-2', 'A2-3', 'A2-4'], icon: 'fa-industry' },
+      'A3': { label: 'Line A3', badge: 'A3-1..4', subLines: ['A3-1', 'A3-2', 'A3-3', 'A3-4'], icon: 'fa-industry' },
+      'A4': { label: 'Line A4', badge: 'A4-1..5', subLines: ['A4-1', 'A4-2', 'A4-3', 'A4-4', 'A4-5'], icon: 'fa-industry' },
+      'A5': { label: 'Line A5', badge: 'A5-1..4', subLines: ['A5-1', 'A5-2', 'A5-3', 'A5-4'], icon: 'fa-industry' },
+      'A6': { label: 'Line A6', badge: 'A6-1..4', subLines: ['A6-1', 'A6-2', 'A6-3', 'A6-4'], icon: 'fa-industry' },
+      'BUFF_MMKI': { label: 'Buffing MMKI', badge: 'MMKI', subLines: ['BUFF-MMKI'], icon: 'fa-sparkles' },
+      'BUFF_IAMI': { label: 'Buffing IAMI', badge: 'IAMI', subLines: ['BUFF-IAMI'], icon: 'fa-sparkles' }
+    };
+    const GROUP_IDS = Object.keys(LINE_GROUPS);
+    const LINE_IDS = GROUP_IDS.flatMap(g => LINE_GROUPS[g].subLines);
+    const WEEKLY_LABELS = ['Minggu 1 (1–7 Des)', 'Minggu 2 (8–14 Des)', 'Minggu 3 (15–21 Des)', 'Minggu 4 (22–28 Des)'];
+    const PPIC_PIN = '141226';
+
+    const lineMachinesInfo = {
+      'A1-1': [
+        { code: 'PRS-A11-01', name: 'Press Stamping Komatsu 300T', tonnage: '300 Ton', gsph: '250 GSPH', capacity: '3.500 pcs/shift', status: 'Running', dies: '65751-TG4-T000-50' },
+        { code: 'PRS-A11-02', name: 'Press Stamping AIDA 250T', tonnage: '250 Ton', gsph: '220 GSPH', capacity: '3.000 pcs/shift', status: 'Running', dies: '68121-73R01-000-SP' }
+      ],
+      'A1-2': [
+        { code: 'PRS-A12-01', name: 'Press Stamping Komatsu 300T', tonnage: '300 Ton', gsph: '250 GSPH', capacity: '3.500 pcs/shift', status: 'Running', dies: '68131-73R10-000-SP' },
+        { code: 'PRS-A12-02', name: 'Press Stamping Amada 200T', tonnage: '200 Ton', gsph: '200 GSPH', capacity: '2.800 pcs/shift', status: 'Standby', dies: '65532-3K6-K000-50' }
+      ],
+      'A1-3': [
+        { code: 'PRS-A13-01', name: 'Press Stamping AIDA 300T', tonnage: '300 Ton', gsph: '240 GSPH', capacity: '3.200 pcs/shift', status: 'Running', dies: '71246-BZ010-SP' },
+        { code: 'PRS-A13-02', name: 'Press Stamping Komatsu 250T', tonnage: '250 Ton', gsph: '230 GSPH', capacity: '3.000 pcs/shift', status: 'Running', dies: '65141-T86-K402-50' }
+      ],
+      'A1-4': [
+        { code: 'PRS-A14-01', name: 'Press Stamping Komatsu 400T', tonnage: '400 Ton', gsph: '210 GSPH', capacity: '2.900 pcs/shift', status: 'Running', dies: '61633-BZ280-A4' },
+        { code: 'PRS-A14-02', name: 'Press Stamping AIDA 400T', tonnage: '400 Ton', gsph: '200 GSPH', capacity: '2.700 pcs/shift', status: 'Maintenance', dies: 'IRM-P156002260' }
+      ]
+    };
+
+    const weeklyBaseData = {
+      'A1-1': { plan: [8200, 8600, 8900, 9100], actual: [8050, 8450, 8760, 8950] },
+      'A1-2': { plan: [7400, 7600, 7800, 7950], actual: [7210, 7420, 7690, 7820] },
+      'A1-3': { plan: [6900, 7100, 7300, 7500], actual: [6780, 6950, 7180, 7340] },
+      'A1-4': { plan: [6500, 6700, 6800, 7000], actual: [6290, 6480, 6610, 6800] }
+    };
+
+    // Auto-generate info mesin & data mingguan untuk A2..A6 & Buffing jika belum ada
+    LINE_IDS.forEach((mc, idx) => {
+      if (!lineMachinesInfo[mc]) {
+        const isBuff = mc.startsWith('BUFF-');
+        lineMachinesInfo[mc] = isBuff ? [
+          { code: `${mc}-01`, name: `Mesin Buffing Polishing ${mc === 'BUFF-MMKI' ? 'MMKI' : 'IAMI'} #1`, tonnage: 'Buffing', gsph: '180 pcs/jam', capacity: '2.000 pcs/shift', status: 'Running', dies: '-' },
+          { code: `${mc}-02`, name: `Mesin Buffing Polishing ${mc === 'BUFF-MMKI' ? 'MMKI' : 'IAMI'} #2`, tonnage: 'Buffing', gsph: '180 pcs/jam', capacity: '2.000 pcs/shift', status: 'Running', dies: '-' }
+        ] : [
+          { code: `PRS-${mc.replace('-', '')}-01`, name: `Press Stamping ${mc} Komatsu 300T`, tonnage: '300 Ton', gsph: '240 GSPH', capacity: '3.200 pcs/shift', status: 'Running', dies: `DIES-${mc}-01` },
+          { code: `PRS-${mc.replace('-', '')}-02`, name: `Press Stamping ${mc} AIDA 250T`, tonnage: '250 Ton', gsph: '220 GSPH', capacity: '3.000 pcs/shift', status: 'Running', dies: `DIES-${mc}-02` }
+        ];
+      }
+      if (!weeklyBaseData[mc]) {
+        const base = 5200 + ((idx % 5) * 450);
+        weeklyBaseData[mc] = {
+          plan: [base, base + 200, base + 350, base + 500],
+          actual: [base - 120, base + 80, base + 240, base + 390]
+        };
+      }
+    });
+
+    function populateLineSelects() {
+      const optionsHTML = GROUP_IDS.map(g => `
+        <optgroup label="${LINE_GROUPS[g].label}">
+          ${LINE_GROUPS[g].subLines.map(mc => `<option value="${mc}">Line ${mc}</option>`).join('')}
+        </optgroup>
+      `).join('');
+      const formMC = document.getElementById('formMC');
+      const probLine = document.getElementById('probLine');
+      if (formMC) formMC.innerHTML = optionsHTML;
+      if (probLine) probLine.innerHTML = optionsHTML;
+    }
+
+    const initialRows = [
+      // A1-1 Shift Malam
+      { id: 'r1', date: '22 Des 26', shift: 'MALAM', mc: 'A1-1', partNo: '65751-TG4-T000-50', partName: 'C/MBR, RR FLOOR', job1: 'STPN221226-055', job2: '', proses: '4/5', plan: 300, actual: 300, time: 2, gsph: 200 },
+      { id: 'r2', date: '22 Des 26', shift: 'MALAM', mc: 'A1-1', partNo: '68121-73R01-000-SP', partName: 'REINF, FRONT DOOR OUTER, R', job1: 'STPN221226-056', job2: '', proses: '4/4', plan: 300, actual: 300, time: 1, gsph: 250 },
+      { id: 'r3', date: '22 Des 26', shift: 'MALAM', mc: 'A1-1', partNo: '65166-TG4-U000-50', partName: 'FRAME L, FR FLOOR', job1: 'STPN221226-041', job2: '', proses: '5/5', plan: 300, actual: 298, time: 2, gsph: 250 },
+      // A1-1 Shift Pagi
+      { id: 'r4', date: '22 Des 26', shift: 'PAGI', mc: 'A1-1', partNo: '71246-BZ010-SP', partName: 'PLATE RR SEAT CUSHION SET', job1: 'STPD221226-101', job2: '', proses: '4/5', plan: 300, actual: 300, time: 1.5, gsph: 250 },
+      { id: 'r5', date: '22 Des 26', shift: 'PAGI', mc: 'A1-1', partNo: '65141-T86-K402-50', partName: 'SILL R', job1: 'STPD221226-102', job2: '', proses: '3/4', plan: 300, actual: 290, time: 1.5, gsph: 250 },
+      // A1-2 Shift Malam
+      { id: 'r6', date: '22 Des 26', shift: 'MALAM', mc: 'A1-2', partNo: '68131-73R10-000-SP', partName: 'REINF FR DOOR OUTER CTR R', job1: 'STPN221226-058', job2: 'STPN221226-060', proses: '3/3', plan: 300, actual: 300, time: 1, gsph: 250 },
+      { id: 'r7', date: '22 Des 26', shift: 'MALAM', mc: 'A1-2', partNo: '65532-3K6-K000-50', partName: 'STIFF R', job1: 'STPN221226-059', job2: '', proses: '4/4', plan: 300, actual: 295, time: 1.5, gsph: 220 },
+      // A1-2 Shift Pagi
+      { id: 'r8', date: '22 Des 26', shift: 'PAGI', mc: 'A1-2', partNo: '65191-T86-X000-50', partName: 'SILL L', job1: 'STPD221226-201', job2: '', proses: '3/4', plan: 300, actual: 300, time: 1.5, gsph: 230 },
+      // A1-3
+      { id: 'r9', date: '22 Des 26', shift: 'MALAM', mc: 'A1-3', partNo: '71246-BZ010-SP', partName: 'PLATE RR SEAT CUSHION SET', job1: 'STPN221226-301', job2: '', proses: '5/5', plan: 300, actual: 300, time: 1.5, gsph: 240 },
+      { id: 'r10', date: '22 Des 26', shift: 'PAGI', mc: 'A1-3', partNo: '65141-T86-K402-50', partName: 'SILL R', job1: 'STPD221226-411', job2: '', proses: '4/4', plan: 300, actual: 280, time: 2, gsph: 230 },
+      // A1-4
+      { id: 'r11', date: '22 Des 26', shift: 'MALAM', mc: 'A1-4', partNo: '61633-BZ280-A4', partName: 'PANEL QTR W/HS INN RH', job1: 'STPN221226-401', job2: '', proses: '2/3', plan: 250, actual: 248, time: 2, gsph: 210 },
+      { id: 'r12', date: '22 Des 26', shift: 'PAGI', mc: 'A1-4', partNo: 'IRM-P156002260', partName: 'PANEL REAR PILLAR INNER', job1: 'STPD221226-402', job2: '', proses: '3/4', plan: 250, actual: 240, time: 2, gsph: 200 },
+      // BUFFING MMKI - Shift Malam (sesuai gambar BUFFING MMKI IAMI.xlsx)
+      { id: 'bm-m1', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-MMKI', partNo: 'MB137170', partName: 'PANEL,REAR GATE (SLG25)', job1: 'STPN231226-081', job2: '', proses: '', plan: 60, actual: 60, time: 8, gsph: 8, highlight: false },
+      { id: 'bm-m2', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-MMKI', partNo: 'MB136302', partName: 'PANEL CORNER LH (SLIM 1 L)', job1: 'STPN231226-084', job2: '', proses: '', plan: 60, actual: 60, time: 6, gsph: 10, highlight: false },
+      { id: 'bm-m3', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-MMKI', partNo: '62000W030P', partName: 'BUMPR COMPL FR', job1: 'STPN231226-085', job2: '', proses: '', plan: 30, actual: 30, time: 6, gsph: 5, highlight: true },
+      { id: 'bm-m4', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-MMKI', partNo: 'MB136374V', partName: 'SILL,FRONT FLOOR SIDE,OTR RH', job1: 'STPN231226-089', job2: '', proses: '', plan: 60, actual: 60, time: 6, gsph: 10, highlight: true },
+      { id: 'bm-m5', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-MMKI', partNo: '76612W020P', partName: 'PILLAR OTR REAR RH', job1: 'STPN231226-087', job2: '', proses: '', plan: 60, actual: 60, time: 8, gsph: 8, highlight: true },
+      { id: 'bm-m6', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-MMKI', partNo: 'MB137960V', partName: 'RAIL,ROOF,INNER,REAR', job1: 'STPN231226-095', job2: '', proses: '', plan: 60, actual: 60, time: 8, gsph: 8, highlight: false },
+      { id: 'bm-m7', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-MMKI', partNo: 'MB136332M', partName: 'PILLAR,FRONT OUTER RH', job1: 'STPN231226-097', job2: '', proses: '', plan: 60, actual: 60, time: 6, gsph: 10, highlight: false },
+      // BUFFING MMKI - Shift Pagi
+      { id: 'bm-p1', date: '22 Des 26', shift: 'PAGI', mc: 'BUFF-MMKI', partNo: 'MB136828', partName: 'REINF ROOF RAIL FRONT (SLAR2)', job1: '', job2: '', proses: '', plan: 60, actual: 0, time: 6, gsph: 10, highlight: false },
+      { id: 'bm-p2', date: '22 Des 26', shift: 'PAGI', mc: 'BUFF-MMKI', partNo: '62000W030P', partName: 'BUMPR COMPL FR', job1: '', job2: '', proses: '', plan: 30, actual: 0, time: 6, gsph: 5, highlight: false },
+      { id: 'bm-p3', date: '22 Des 26', shift: 'PAGI', mc: 'BUFF-MMKI', partNo: 'MB136373V', partName: 'SILL, FRONT FLOOR SIDE, OTR, LH', job1: '', job2: '', proses: '', plan: 60, actual: 0, time: 6, gsph: 10, highlight: false },
+      { id: 'bm-p4', date: '22 Des 26', shift: 'PAGI', mc: 'BUFF-MMKI', partNo: 'MB137960V', partName: 'RAIL,ROOF,INNER,REAR', job1: '', job2: '', proses: '', plan: 60, actual: 0, time: 8, gsph: 8, highlight: false },
+      { id: 'bm-p5', date: '22 Des 26', shift: 'PAGI', mc: 'BUFF-MMKI', partNo: '6722A724V', partName: 'PANEL,SIDE RH', job1: '', job2: '', proses: '', plan: 60, actual: 0, time: 6, gsph: 10, highlight: false },
+      { id: 'bm-p6', date: '22 Des 26', shift: 'PAGI', mc: 'BUFF-MMKI', partNo: '6722A773V', partName: 'PANEL,SIDE LH', job1: '', job2: '', proses: '', plan: 60, actual: 0, time: 6, gsph: 10, highlight: false },
+      { id: 'bm-p7', date: '22 Des 26', shift: 'PAGI', mc: 'BUFF-MMKI', partNo: 'MB363163', partName: 'PILLAR OUTER,REAR LH', job1: '', job2: '', proses: '', plan: 60, actual: 0, time: 6, gsph: 10, highlight: false },
+      { id: 'bm-p8', date: '22 Des 26', shift: 'PAGI', mc: 'BUFF-MMKI', partNo: 'MB136303', partName: 'PANEL CORNER RH (SLIM 1 R)', job1: '', job2: '', proses: '', plan: 60, actual: 0, time: 6, gsph: 10, highlight: false },
+      // BUFFING IAMI - Shift Malam
+      { id: 'bi-m1', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-IAMI', partNo: 'IRM-8982594871', partName: 'CLOSING FRT PLR', job1: 'STPN231226-090', job2: '', proses: '', plan: 96, actual: 96, time: 2, gsph: 48, highlight: false },
+      { id: 'bi-m2', date: '22 Des 26', shift: 'MALAM', mc: 'BUFF-IAMI', partNo: 'IRM-8982594881', partName: 'CLOSING FRT PLR', job1: 'STPN231226-091', job2: '', proses: '', plan: 96, actual: 96, time: 2, gsph: 48, highlight: false }
+    ];
+
+    const initialHistory = [
+      {
+        id: 'hist-1',
+        timestamp: '22 Des 2026, 07:15 WIB',
+        date: '22 Des 26',
+        line: 'A1-1',
+        shift: 'PAGI',
+        fileName: 'Schedule_A1-1_22Des.xlsx',
+        rowCount: 2,
+        totalPlan: 600,
+        totalActual: 590,
+        uploader: 'Admin PPIC',
+        sampleRows: initialRows.filter(r => r.mc === 'A1-1' && r.shift === 'PAGI')
+      },
+      {
+        id: 'hist-2',
+        timestamp: '21 Des 2026, 22:05 WIB',
+        date: '21 Des 26',
+        line: 'A1-2',
+        shift: 'MALAM',
+        fileName: 'Schedule_A1-2_21Des.xlsx',
+        rowCount: 2,
+        totalPlan: 600,
+        totalActual: 595,
+        uploader: 'Leader Planning',
+        sampleRows: initialRows.filter(r => r.mc === 'A1-2' && r.shift === 'MALAM')
+      }
+    ];
+
+    const initialProblems = [
+      { id: 'prob-1', date: '22 Des 26', line: 'A1-1', title: 'Material coil part 65751 menipis', desc: 'Stok hanya cukup untuk 1 shift malam, menunggu konfirmasi delivery supplier.', severity: 'Sedang', status: 'Open', time: '06:30 WIB' },
+      { id: 'prob-2', date: '22 Des 26', line: 'A1-2', title: 'Setting dies sedikit lambat', desc: 'Perlu penyesuaian pin guide dies 68131-73R10 pada mesin PRS-A12-02.', severity: 'Rendah', status: 'Solved', time: '04:15 WIB' },
+      { id: 'prob-3', date: '22 Des 26', line: 'A1-3', title: 'JO STPD221226-411 belum issue material', desc: 'Dokumen JO sudah masuk jadwal tetapi material belum ter-issue oleh warehouse.', severity: 'Tinggi', status: 'Open', time: '07:10 WIB' },
+      { id: 'prob-4', date: '22 Des 26', line: 'A1-4', title: 'Maintenance rutin AIDA 400T', desc: 'Pengecekan tekanan udara & pelumasan pada mesin PRS-A14-02.', severity: 'Tinggi', status: 'Open', time: '08:00 WIB' }
+    ];
+
+    // State Aplikasi
+    let appState = {
+      rows: [...initialRows],
+      history: [...initialHistory],
+      problems: [...initialProblems],
+      settingDies: {},
+      buffingMeta: {
+        '22 Des 26|MALAM|BUFF-MMKI': { mp: '6', time: '8' },
+        '22 Des 26|PAGI|BUFF-MMKI': { mp: '6', time: '8' },
+        '22 Des 26|MALAM|BUFF-IAMI': { mp: '2', time: '4' }
+      }
+    };
+
+    // Load dari localStorage jika tersedia
+    function loadLocalState() {
+      try {
+        const saved = localStorage.getItem('ppic_summit_state_v3');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.rows)) appState.rows = parsed.rows;
+          if (Array.isArray(parsed.history)) appState.history = parsed.history;
+          if (Array.isArray(parsed.problems)) appState.problems = parsed.problems;
+          if (parsed.settingDies) appState.settingDies = parsed.settingDies;
+          if (parsed.buffingMeta) appState.buffingMeta = parsed.buffingMeta;
+        }
+      } catch (e) {
+        console.warn('Gagal membaca localStorage:', e);
+      }
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem('ppic_summit_state_v3', JSON.stringify(appState));
+        document.getElementById('syncStatusText').textContent = 'Tersimpan';
+      } catch (e) {
+        console.warn('Gagal menyimpan localStorage:', e);
+      }
+    }
+
+    let userRole = 'PRODUKSI'; // 'PPIC' | 'PRODUKSI'
+    let activeMenu = 'ALL'; // 'ALL' | 'A1' | 'HISTORY'
+    let activeSubLine = 'A1-1';
+    let activeDate = '22 Des 26';
+    let shiftView = 'BOTH';
+
+    // State Excel Upload
+    let uploadedWorkbook = null;
+    let uploadedFileName = '';
+    let parsedSheetNames = [];
+    let selectedSheetName = '';
+    let parsedHeaders = [];
+    let parsedRawRows = [];
+    let unissuedJORows = [];
+
+    // Chart Instances
+    let weeklyChartInstance = null;
+    let machineChartInstance = null;
+
+    // ==================== UTILITAS UI ====================
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+      if (type === 'error') {
+        icon.className = 'fa-solid fa-circle-xmark text-rose-400';
+      } else if (type === 'info') {
+        icon.className = 'fa-solid fa-circle-info text-cyan-400';
+      } else {
+        icon.className = 'fa-solid fa-circle-check text-emerald-400';
+      }
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        t.classList.add('hidden');
+        t.classList.remove('flex');
+      }, 3200);
+    }
+
+    // ==================== HAK AKSES (PPIC vs PRODUKSI) ====================
+    function isPPIC() {
+      return userRole === 'PPIC';
+    }
+
+    function requirePPIC() {
+      if (!isPPIC()) {
+        showToast('Akses ditolak: Hanya Tim PPIC yang dapat mengubah data!', 'error');
+        openRoleModal();
+        return false;
+      }
+      return true;
+    }
+
+    function openRoleModal() {
+      const loginSec = document.getElementById('ppicLoginSection');
+      const logoutSec = document.getElementById('ppicLogoutSection');
+      if (isPPIC()) {
+        loginSec.classList.add('hidden');
+        logoutSec.classList.remove('hidden');
+      } else {
+        loginSec.classList.remove('hidden');
+        logoutSec.classList.add('hidden');
+        document.getElementById('ppicPinInput').value = '';
+      }
+      const m = document.getElementById('roleModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function loginAsPPIC(e) {
+      e.preventDefault();
+      const pin = document.getElementById('ppicPinInput').value.trim();
+      if (pin === PPIC_PIN) {
+        userRole = 'PPIC';
+        closeModal('roleModal');
+        renderAll();
+        showToast('Mode PPIC aktif! Anda memiliki akses penuh.');
+      } else {
+        showToast('PIN PPIC salah! Akses ditolak.', 'error');
+      }
+    }
+
+    function switchToProduksi() {
+      userRole = 'PRODUKSI';
+      closeModal('roleModal');
+      renderAll();
+      showToast('Beralih ke Mode Produksi (Read-Only).', 'info');
+    }
+
+    // ==================== NAVIGASI ====================
+    function selectMenu(menuId) {
+      activeMenu = menuId;
+      if (LINE_GROUPS[menuId]) {
+        activeSubLine = LINE_GROUPS[menuId].subLines[0];
+      }
+      clearParsedExcel(false);
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function selectSubLine(subLineId) {
+      activeSubLine = subLineId;
+      clearParsedExcel(false);
+      renderMainContent();
+    }
+
+    function openLineGroupAndSub(groupId, subLineId) {
+      activeMenu = groupId;
+      activeSubLine = subLineId;
+      clearParsedExcel(false);
+      toggleSidebar(false);
+      renderAll();
+    }
+
+    function setShiftView(view) {
+      shiftView = view;
+      renderMainContent();
+    }
+
+    // ==================== CRUD JADWAL PRODUKSI ====================
+    function openAddRowModal(presetShift = 'MALAM', presetMC = null) {
+      if (!requirePPIC()) return;
+      const targetMC = presetMC || (LINE_GROUPS[activeMenu] ? activeSubLine : LINE_IDS[0]);
+      document.getElementById('editRowId').value = '';
+      document.getElementById('formMC').value = targetMC;
+      document.getElementById('formShift').value = presetShift;
+      document.getElementById('formPartNo').value = '';
+      document.getElementById('formPartName').value = '';
+      document.getElementById('formJob1').value = '';
+      document.getElementById('formJob2').value = '';
+      document.getElementById('formProses').value = '4/5';
+      document.getElementById('formPlan').value = 300;
+      document.getElementById('formActual').value = 0;
+      document.getElementById('formTime').value = 1;
+      document.getElementById('formGsph').value = 250;
+      document.getElementById('planModalTitle').innerHTML = `<i class="fa-solid fa-plus text-cyan-400"></i> Tambah Baris Job (${targetMC})`;
+      const m = document.getElementById('planModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function openEditRowModal(rowId) {
+      if (!requirePPIC()) return;
+      const row = appState.rows.find(r => r.id === rowId);
+      if (!row) return;
+      document.getElementById('editRowId').value = row.id;
+      document.getElementById('formMC').value = row.mc;
+      document.getElementById('formShift').value = row.shift;
+      document.getElementById('formPartNo').value = row.partNo || '';
+      document.getElementById('formPartName').value = row.partName || '';
+      document.getElementById('formJob1').value = row.job1 || '';
+      document.getElementById('formJob2').value = row.job2 || '';
+      document.getElementById('formProses').value = row.proses || '';
+      document.getElementById('formPlan').value = row.plan ?? 0;
+      document.getElementById('formActual').value = row.actual ?? 0;
+      document.getElementById('formTime').value = row.time ?? 0;
+      document.getElementById('formGsph').value = row.gsph ?? 0;
+      document.getElementById('planModalTitle').innerHTML = `<i class="fa-solid fa-pen text-cyan-400"></i> Edit Baris Job (${row.mc})`;
+      const m = document.getElementById('planModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function savePlanRow(e) {
+      e.preventDefault();
+      if (!requirePPIC()) return;
+      const editId = document.getElementById('editRowId').value;
+      const payload = {
+        date: activeDate,
+        mc: document.getElementById('formMC').value,
+        shift: document.getElementById('formShift').value,
+        partNo: document.getElementById('formPartNo').value.trim(),
+        partName: document.getElementById('formPartName').value.trim(),
+        job1: document.getElementById('formJob1').value.trim(),
+        job2: document.getElementById('formJob2').value.trim(),
+        proses: document.getElementById('formProses').value.trim(),
+        plan: Number(document.getElementById('formPlan').value) || 0,
+        actual: Number(document.getElementById('formActual').value) || 0,
+        time: Number(document.getElementById('formTime').value) || 0,
+        gsph: Number(document.getElementById('formGsph').value) || 0
+      };
+      if (editId) {
+        const idx = appState.rows.findIndex(r => r.id === editId);
+        if (idx !== -1) appState.rows[idx] = { ...appState.rows[idx], ...payload };
+        showToast('Baris job berhasil diperbarui');
+      } else {
+        appState.rows.push({ id: 'row-' + Date.now(), ...payload });
+        showToast('Baris job baru berhasil ditambahkan');
+      }
+      closeModal('planModal');
+      renderAll();
+      persistState();
+    }
+
+    function deleteRow(rowId) {
+      if (!requirePPIC()) return;
+      appState.rows = appState.rows.filter(r => r.id !== rowId);
+      renderAll();
+      persistState();
+      showToast('Baris berhasil dihapus', 'info');
+    }
+
+    function updateSettingDies(shift, mc, value) {
+      if (!requirePPIC()) {
+        renderMainContent();
+        return;
+      }
+      appState.settingDies[`${activeDate}|${shift}|${mc}`] = value;
+      persistState();
+    }
+
+    function updateBuffingMeta(shift, mc, field, value) {
+      if (!requirePPIC()) {
+        renderMainContent();
+        return;
+      }
+      const key = `${activeDate}|${shift}|${mc}`;
+      if (!appState.buffingMeta[key]) appState.buffingMeta[key] = { mp: '', time: '' };
+      appState.buffingMeta[key][field] = value;
+      persistState();
+    }
+
+    function toggleRowHighlight(rowId) {
+      if (!requirePPIC()) return;
+      const row = appState.rows.find(r => r.id === rowId);
+      if (row) {
+        row.highlight = !row.highlight;
+        refreshLineTablesOnly();
+        persistState();
+        showToast(row.highlight ? 'Part ditandai prioritas (kuning)' : 'Highlight prioritas dihapus', 'info');
+      }
+    }
+
+    function deleteProblemRow(probId) {
+      if (!requirePPIC()) return;
+      appState.problems = appState.problems.filter(x => x.id !== probId);
+      renderAll();
+      persistState();
+      showToast('Catatan problem dihapus', 'info');
+    }
+
+    // ==================== EXCEL UPLOAD & PARSING ====================
+    function downloadExcelTemplate(lineId) {
+      const templateRows = [
+        { MC: lineId, NO: 1, 'PART NO': '65751-TG4-T000-50', 'PART NAME': 'C/MBR, RR FLOOR', 'JOB 1': 'STPN221226-055', 'JOB 2': '', PROSES: '4/5', PLAN: 300, ACTUAL: 300, TIME: 2, GSPH: 200, 'ISSUE MATERIAL': 'SUDAH' },
+        { MC: lineId, NO: 2, 'PART NO': '68121-73R01-000-SP', 'PART NAME': 'REINF, FRONT DOOR OUTER , R', 'JOB 1': 'STPN221226-056', 'JOB 2': '', PROSES: '4/4', PLAN: 300, ACTUAL: 295, TIME: 1, GSPH: 250, 'ISSUE MATERIAL': 'BELUM' },
+        { MC: lineId, NO: 3, 'PART NO': '71246-BZ010-SP', 'PART NAME': 'PLATE RR SEAT CUSHION SET', 'JOB 1': 'STPN221226-062', 'JOB 2': '', PROSES: '5/5', PLAN: 300, ACTUAL: 300, TIME: 1.5, GSPH: 250, 'ISSUE MATERIAL': '' }
+      ];
+      const ws = XLSX.utils.json_to_sheet(templateRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, `Plan_${lineId}`);
+      XLSX.writeFile(wb, `Template_Production_Plan_${lineId}.xlsx`);
+      showToast(`Template Excel ${lineId} diunduh!`);
+    }
+
+    function handleExcelDragOver(e) {
+      e.preventDefault();
+      if (!isPPIC()) return;
+      e.currentTarget.classList.add('dropzone-active');
+    }
+
+    function handleExcelDragLeave(e) {
+      e.currentTarget.classList.remove('dropzone-active');
+    }
+
+    function handleExcelDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('dropzone-active');
+      if (!requirePPIC()) return;
+      const file = e.dataTransfer?.files?.[0];
+      if (file) processExcelFile(file);
+    }
+
+    function handleExcelFileSelect(e) {
+      if (!requirePPIC()) {
+        e.target.value = '';
+        return;
+      }
+      const file = e.target?.files?.[0];
+      if (file) processExcelFile(file);
+    }
+
+    function processExcelFile(file) {
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          uploadedWorkbook = XLSX.read(data, { type: 'array' });
+          uploadedFileName = file.name;
+          parsedSheetNames = uploadedWorkbook.SheetNames || [];
+          selectedSheetName = parsedSheetNames[0] || '';
+          parseSelectedSheet();
+          showToast(`Berhasil membaca file: ${file.name}`);
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file Excel. Pastikan format .xlsx / .xls / .csv valid.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function changeParsedSheet(name) {
+      selectedSheetName = name;
+      parseSelectedSheet();
+    }
+
+    function parseSelectedSheet() {
+      if (!uploadedWorkbook || !selectedSheetName) return;
+      const ws = uploadedWorkbook.Sheets[selectedSheetName];
+      const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      if (!matrix.length) {
+        parsedHeaders = [];
+        parsedRawRows = [];
+        unissuedJORows = [];
+        renderMainContent();
+        return;
+      }
+      let headerIdx = matrix.findIndex(row => row.filter(cell => String(cell).trim() !== '').length >= 3);
+      if (headerIdx === -1) headerIdx = 0;
+
+      parsedHeaders = matrix[headerIdx].map((h, idx) => String(h || `Kolom ${idx + 1}`).trim());
+      parsedRawRows = matrix.slice(headerIdx + 1).filter(row => row.some(cell => String(cell).trim() !== ''));
+
+      // Deteksi otomatis JO yang belum issue material
+      const findCol = (keywords) => parsedHeaders.findIndex(h => keywords.some(k => h.toUpperCase().includes(k)));
+      const idxJob1 = findCol(['JOB 1', 'JOB1', 'NO JOB', 'JO']);
+      const idxJob2 = findCol(['JOB 2', 'JOB2']);
+      const idxPartNo = findCol(['PART NO', 'PARTNO']);
+      const idxPartName = findCol(['PART NAME', 'PARTNAME', 'NAME']);
+      const idxIssue = findCol(['ISSUE', 'ISUE', 'MATERIAL', 'STATUS MAT', 'MAT STATUS']);
+
+      unissuedJORows = [];
+      parsedRawRows.forEach((rowArr, i) => {
+        const job1 = idxJob1 >= 0 ? String(rowArr[idxJob1] || '').trim() : '';
+        const job2 = idxJob2 >= 0 ? String(rowArr[idxJob2] || '').trim() : '';
+        const partNo = idxPartNo >= 0 ? String(rowArr[idxPartNo] || '').trim() : '';
+        const partName = idxPartName >= 0 ? String(rowArr[idxPartName] || '').trim() : '';
+        const issueVal = idxIssue >= 0 ? String(rowArr[idxIssue] || '').trim().toUpperCase() : '';
+
+        if (!job1 && !job2) return;
+
+        const isNotIssued = idxIssue === -1
+          ? false
+          : (!issueVal || ['-', 'BELUM', 'NO', 'PENDING', 'NOT YET', '0', 'OPEN', 'WAIT', 'UNISSUED'].some(k => issueVal.includes(k)));
+
+        if (isNotIssued) {
+          unissuedJORows.push({
+            rowNo: i + 1,
+            jo: job1 || job2,
+            jo2: job1 && job2 ? job2 : '',
+            partNo: partNo || '-',
+            partName: partName || '-',
+            statusRaw: issueVal || 'Kosong / Belum Ada Issue'
+          });
+        }
+      });
+
+      renderMainContent();
+    }
+
+    function clearParsedExcel(shouldRender = true) {
+      uploadedWorkbook = null;
+      uploadedFileName = '';
+      parsedSheetNames = [];
+      selectedSheetName = '';
+      parsedHeaders = [];
+      parsedRawRows = [];
+      unissuedJORows = [];
+      if (shouldRender) renderMainContent();
+    }
+
+    function importParsedExcelToPlan() {
+      if (!requirePPIC()) return;
+      if (!parsedRawRows.length) {
+        showToast('Tidak ada baris Excel untuk diimpor', 'error');
+        return;
+      }
+      const targetShift = document.getElementById('importShiftSelect')?.value || 'PAGI';
+      const targetLine = activeSubLine;
+      const findCol = (keywords) => parsedHeaders.findIndex(h => keywords.some(k => h.toUpperCase().includes(k)));
+
+      const iPartNo = findCol(['PART NO', 'PARTNO']);
+      const iPartName = findCol(['PART NAME', 'PARTNAME']);
+      const iJob1 = findCol(['JOB 1', 'JOB1', 'NO JOB', 'JO']);
+      const iJob2 = findCol(['JOB 2', 'JOB2']);
+      const iProses = findCol(['PROSES', 'PROCESS']);
+      const iPlan = findCol(['PLAN']);
+      const iActual = findCol(['ACTUAL', 'AKTUAL']);
+      const iTime = findCol(['TIME', 'WAKTU']);
+      const iGsph = findCol(['GSPH']);
+
+      const newRows = parsedRawRows.map((arr, idx) => ({
+        id: `imp-${Date.now()}-${idx}`,
+        date: activeDate,
+        shift: targetShift,
+        mc: targetLine,
+        partNo: iPartNo >= 0 ? String(arr[iPartNo] || '').trim() : '',
+        partName: iPartName >= 0 ? String(arr[iPartName] || '').trim() : '',
+        job1: iJob1 >= 0 ? String(arr[iJob1] || '').trim() : '',
+        job2: iJob2 >= 0 ? String(arr[iJob2] || '').trim() : '',
+        proses: iProses >= 0 ? String(arr[iProses] || '').trim() : '',
+        plan: iPlan >= 0 ? Number(arr[iPlan]) || 0 : 0,
+        actual: iActual >= 0 ? Number(arr[iActual]) || 0 : 0,
+        time: iTime >= 0 ? Number(arr[iTime]) || 0 : 0,
+        gsph: iGsph >= 0 ? Number(arr[iGsph]) || 0 : 0
+      }));
+
+      // Tambahkan ke appState.rows
+      appState.rows.push(...newRows);
+
+      // Catat ke histori
+      const totalPlan = newRows.reduce((s, r) => s + r.plan, 0);
+      const totalActual = newRows.reduce((s, r) => s + r.actual, 0);
+      const nowStr = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+      appState.history.unshift({
+        id: 'hist-' + Date.now(),
+        timestamp: nowStr,
+        date: activeDate,
+        line: targetLine,
+        shift: targetShift,
+        fileName: uploadedFileName,
+        rowCount: newRows.length,
+        totalPlan,
+        totalActual,
+        uploader: 'Tim PPIC',
+        sampleRows: newRows.slice(0, 20)
+      });
+
+      clearParsedExcel(false);
+      renderAll();
+      persistState();
+      showToast(`${newRows.length} baris berhasil disimpan ke Production Plan (${targetLine}) & Histori!`);
+    }
+
+    // ==================== HISTORI ====================
+    function openHistoryDetail(histId) {
+      const h = appState.history.find(x => x.id === histId);
+      if (!h) return;
+      const ach = h.totalPlan > 0 ? Math.min(100, Math.round((h.totalActual / h.totalPlan) * 1000) / 10) : 0;
+      const body = document.getElementById('historyDetailBody');
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[10px] font-bold text-slate-500 uppercase">Line / Shift</p>
+            <p class="text-sm font-extrabold text-slate-900 mt-0.5">${h.line} / ${h.shift}</p>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+            <p class="text-[10px] font-bold text-blue-600 uppercase">Total Plan</p>
+            <p class="text-sm font-extrabold text-blue-900 mt-0.5">${h.totalPlan.toLocaleString('id-ID')} pcs</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[10px] font-bold text-emerald-600 uppercase">Total Aktual</p>
+            <p class="text-sm font-extrabold text-emerald-900 mt-0.5">${h.totalActual.toLocaleString('id-ID')} pcs</p>
+          </div>
+          <div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200">
+            <p class="text-[10px] font-bold text-cyan-700 uppercase">Achievement</p>
+            <p class="text-sm font-extrabold text-cyan-900 mt-0.5">${ach}%</p>
+          </div>
+        </div>
+        <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-wrap gap-x-6 gap-y-1">
+          <span><b>File:</b> <span class="font-mono">${h.fileName}</span></span>
+          <span><b>Waktu Impor:</b> ${h.timestamp}</span>
+          <span><b>Tanggal Plan:</b> ${h.date}</span>
+          <span><b>Oleh:</b> ${h.uploader}</span>
+        </div>
+        <div>
+          <h4 class="font-bold text-xs text-slate-800 mb-2">Cuplikan Data Tersimpan (${(h.sampleRows || []).length} baris)</h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2">PART NO</th>
+                  <th class="px-3 py-2">PART NAME</th>
+                  <th class="px-3 py-2">JOB 1</th>
+                  <th class="px-3 py-2 text-right">PLAN</th>
+                  <th class="px-3 py-2 text-right">ACTUAL</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${(h.sampleRows || []).map(r => `
+                  <tr>
+                    <td class="px-3 py-1.5 font-mono font-semibold">${r.partNo || '-'}</td>
+                    <td class="px-3 py-1.5">${r.partName || '-'}</td>
+                    <td class="px-3 py-1.5 font-mono">${r.job1 || '-'}</td>
+                    <td class="px-3 py-1.5 text-right font-bold">${r.plan ?? 0}</td>
+                    <td class="px-3 py-1.5 text-right font-bold text-emerald-700">${r.actual ?? 0}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      const m = document.getElementById('historyDetailModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function deleteHistoryRecord(histId) {
+      if (!requirePPIC()) return;
+      appState.history = appState.history.filter(h => h.id !== histId);
+      renderAll();
+      persistState();
+      showToast('Riwayat impor berhasil dihapus', 'info');
+    }
+
+    // ==================== EXPORT CSV ====================
+    function exportCurrentViewCSV() {
+      const rows = LINE_GROUPS[activeMenu]
+        ? appState.rows.filter(r => r.date === activeDate && r.mc === activeSubLine)
+        : appState.rows.filter(r => r.date === activeDate);
+      if (!rows.length) {
+        showToast('Tidak ada data untuk diekspor', 'error');
+        return;
+      }
+      const header = ['DATE', 'SHIFT', 'MC', 'PART NO', 'PART NAME', 'JOB 1', 'JOB 2', 'PROSES', 'PLAN', 'ACTUAL', 'TIME', 'GSPH'];
+      const lines = [header.join(',')];
+      rows.forEach(r => {
+        lines.push([r.date, r.shift, r.mc, `"${r.partNo}"`, `"${r.partName}"`, r.job1, r.job2, r.proses, r.plan, r.actual, r.time, r.gsph].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Production_Plan_${LINE_GROUPS[activeMenu] ? activeSubLine : 'Semua_Line'}_${activeDate.replace(/\s+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diekspor!');
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderAll() {
+      renderSidebar();
+      renderHeader();
+      renderMainContent();
+    }
+
+    function renderSidebar() {
+      const lineMenuContainer = document.getElementById('sidebarLineMenus');
+      if (lineMenuContainer) {
+        lineMenuContainer.innerHTML = GROUP_IDS.map(gid => {
+          const g = LINE_GROUPS[gid];
+          const isActive = activeMenu === gid;
+          return `
+            <button onclick="selectMenu('${gid}')" id="nav-${gid}" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+              isActive ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            }">
+              <span class="flex items-center gap-2.5 truncate">
+                <i class="fa-solid ${g.icon} w-4 text-center"></i>
+                <span class="truncate">${g.label}</span>
+              </span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-cyan-400'}">${g.badge}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const setBtnStyle = (id, isActive) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = `w-full flex items-center ${id === 'nav-ALL' ? 'gap-2.5' : 'justify-between'} px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${
+          isActive ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        }`;
+      };
+      setBtnStyle('nav-ALL', activeMenu === 'ALL');
+      setBtnStyle('nav-HISTORY', activeMenu === 'HISTORY');
+      document.getElementById('historyCountBadge').textContent = appState.history.length;
+
+      const rLabel = document.getElementById('sidebarRoleLabel');
+      const rBadge = document.getElementById('sidebarRoleBadge');
+      const rDesc = document.getElementById('sidebarRoleDesc');
+      const rBtn = document.getElementById('btnSidebarRoleSwitch');
+      if (isPPIC()) {
+        rLabel.innerHTML = `<i class="fa-solid fa-user-shield text-emerald-400"></i> Mode PPIC`;
+        rBadge.textContent = 'Full Access';
+        rBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        rDesc.textContent = 'Anda dapat upload Excel, ubah jadwal, dan kelola problem.';
+        rBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar ke Mode Produksi`;
+        rBtn.className = 'w-full py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-bold transition cursor-pointer';
+      } else {
+        rLabel.innerHTML = `<i class="fa-solid fa-eye text-amber-400"></i> Mode Produksi`;
+        rBadge.textContent = 'Read-Only';
+        rBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30';
+        rDesc.textContent = 'Hanya dapat melihat jadwal & problem. Login PPIC untuk mengubah data.';
+        rBtn.innerHTML = `<i class="fa-solid fa-lock-open mr-1"></i> Masuk sebagai PPIC`;
+        rBtn.className = 'w-full py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition cursor-pointer';
+      }
+    }
+
+    function renderHeader() {
+      const titleEl = document.getElementById('pageHeaderTitle');
+      const subEl = document.getElementById('pageHeaderSubtitle');
+      const datePill = document.getElementById('headerDatePill');
+      const kpiSection = document.getElementById('kpiSection');
+      const btnAddRow = document.getElementById('btnHeaderAddRow');
+      const btnHeaderRole = document.getElementById('btnHeaderRole');
+      const headerRoleText = document.getElementById('headerRoleText');
+
+      datePill.textContent = activeDate;
+      document.getElementById('printDateLabel').textContent = activeDate;
+
+      if (isPPIC()) {
+        btnHeaderRole.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border border-emerald-300 transition cursor-pointer';
+        headerRoleText.textContent = 'PPIC (Edit Aktif)';
+      } else {
+        btnHeaderRole.className = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 transition cursor-pointer';
+        headerRoleText.textContent = 'Produksi (View Only)';
+      }
+
+      if (activeMenu === 'ALL') {
+        titleEl.textContent = 'Ringkasan Semua Line';
+        subEl.textContent = 'PT Summit Adyawinsa — Monitoring gabungan Line A1–A6, Buffing MMKI & IAMI';
+        document.getElementById('printLineLabel').textContent = 'SEMUA LINE (A1–A6 & BUFFING)';
+        kpiSection.classList.remove('hidden');
+        btnAddRow.classList.toggle('hidden', !isPPIC());
+      } else if (activeMenu === 'HISTORY') {
+        titleEl.textContent = 'Histori Semua Line';
+        subEl.textContent = 'Audit trail harian, unggah Excel & riwayat Production Plan seluruh line';
+        document.getElementById('printLineLabel').textContent = 'HISTORI SEMUA LINE';
+        kpiSection.classList.add('hidden');
+        btnAddRow.classList.add('hidden');
+      } else {
+        const grp = LINE_GROUPS[activeMenu];
+        titleEl.textContent = `${grp.label} (${grp.badge})`;
+        subEl.textContent = `Info mesin & grafik gabungan ${grp.label} — Plan, Upload Excel & Problem per sub-line`;
+        document.getElementById('printLineLabel').textContent = `${grp.label.toUpperCase()} (${activeSubLine})`;
+        kpiSection.classList.remove('hidden');
+        btnAddRow.classList.toggle('hidden', !isPPIC());
+      }
+    }
+
+    function updateKPIs() {
+      if (activeMenu === 'HISTORY') return;
+      const rowsScope = LINE_GROUPS[activeMenu]
+        ? appState.rows.filter(r => r.date === activeDate && LINE_GROUPS[activeMenu].subLines.includes(r.mc))
+        : appState.rows.filter(r => r.date === activeDate);
+      const totalPlan = rowsScope.reduce((sum, r) => sum + (Number(r.plan) || 0), 0);
+      const totalActual = rowsScope.reduce((sum, r) => sum + (Number(r.actual) || 0), 0);
+      const totalTime = rowsScope.reduce((sum, r) => sum + (Number(r.time) || 0), 0);
+      const activeJobs = rowsScope.filter(r => (r.job1 && r.job1.trim()) || (r.job2 && r.job2.trim())).length;
+      const gsphRows = rowsScope.filter(r => Number(r.gsph) > 0);
+      const avgGsph = gsphRows.length ? Math.round(gsphRows.reduce((s, r) => s + Number(r.gsph), 0) / gsphRows.length) : 0;
+      const ach = totalPlan > 0 ? Math.min(100, Math.round((totalActual / totalPlan) * 1000) / 10) : 0;
+
+      document.getElementById('kpiTotalPlan').textContent = totalPlan.toLocaleString('id-ID');
+      document.getElementById('kpiTotalActual').textContent = totalActual.toLocaleString('id-ID');
+      document.getElementById('kpiAchievement').textContent = `${ach}%`;
+      document.getElementById('kpiProgressBar').style.width = `${Math.min(100, ach)}%`;
+      document.getElementById('kpiTotalTime').textContent = totalTime;
+      document.getElementById('kpiActiveJobs').textContent = activeJobs;
+      document.getElementById('kpiAvgGsph').textContent = avgGsph;
+      const scopeEl = document.getElementById('kpiScopeLabel');
+      if (scopeEl) {
+        scopeEl.textContent = LINE_GROUPS[activeMenu]
+          ? `Gabungan ${LINE_GROUPS[activeMenu].label} (pcs)`
+          : 'Gabungan Semua Line (pcs)';
+      }
+    }
+
+    function renderMainContent() {
+      const container = document.getElementById('mainContentContainer');
+      if (activeMenu === 'ALL') {
+        container.innerHTML = buildOverviewHTML();
+        renderWeeklyChart();
+      } else if (activeMenu === 'HISTORY') {
+        container.innerHTML = buildHistoryHTML();
+        renderHistoryTableOnly();
+      } else {
+        container.innerHTML = buildUnifiedLineGroupHTML(activeMenu);
+        renderMachineSummaryChart(activeMenu);
+        renderWeeklyChart(activeMenu);
+      }
+      updateKPIs();
+    }
+
+    // ==================== PAGE: OVERVIEW ====================
+    function buildOverviewHTML() {
+      const cardsHTML = GROUP_IDS.map(gid => {
+        const g = LINE_GROUPS[gid];
+        const lineRows = appState.rows.filter(r => r.date === activeDate && g.subLines.includes(r.mc));
+        const plan = lineRows.reduce((s, r) => s + (Number(r.plan) || 0), 0);
+        const actual = lineRows.reduce((s, r) => s + (Number(r.actual) || 0), 0);
+        const ach = plan > 0 ? Math.min(100, Math.round((actual / plan) * 1000) / 10) : 0;
+        const openProbs = appState.problems.filter(p => g.subLines.includes(p.line) && p.status === 'Open').length;
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col justify-between gap-3 hover:border-cyan-400 transition">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div>
+                  <h4 class="font-extrabold text-base text-slate-900">${g.label}</h4>
+                  <p class="text-[10px] font-bold text-slate-400">${g.subLines.length} sub-line (${g.badge})</p>
+                </div>
+                ${openProbs > 0
+                  ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">${openProbs} Problem</span>`
+                  : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Normal</span>`
+                }
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-slate-50 p-2 rounded-lg">
+                  <span class="text-slate-500 block">Plan</span>
+                  <span class="font-extrabold text-slate-900 text-sm">${plan.toLocaleString('id-ID')}</span>
+                </div>
+                <div class="bg-emerald-50 p-2 rounded-lg">
+                  <span class="text-emerald-600 block">Aktual</span>
+                  <span class="font-extrabold text-emerald-700 text-sm">${actual.toLocaleString('id-ID')}</span>
+                </div>
+              </div>
+              <div class="mt-2.5">
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-500">Pencapaian</span>
+                  <span class="text-emerald-700">${ach}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-cyan-500 rounded-full" style="width:${ach}%"></div>
+                </div>
+              </div>
+            </div>
+            <button onclick="selectMenu('${gid}')" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-cyan-600 text-white text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5">
+              <span>Buka ${g.label}</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">${cardsHTML}</section>
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div>
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Grafik Mingguan — Gabungan Semua Line</h3>
+              <p class="text-xs text-slate-500">Perbandingan Total PLAN vs Total ACTUAL mingguan (A1–A6, Buffing MMKI &amp; IAMI)</p>
+            </div>
+          </div>
+          <div class="h-64 sm:h-72 relative">
+            <canvas id="weeklyChartCanvas"></canvas>
+          </div>
+        </section>
+      `;
+    }
+
+    // ==================== PAGE: UNIFIED LINE GROUP ====================
+    function buildUnifiedLineGroupHTML(groupId) {
+      const grp = LINE_GROUPS[groupId];
+      const subLines = grp.subLines;
+      if (!subLines.includes(activeSubLine)) activeSubLine = subLines[0];
+
+      const allMachines = [];
+      subLines.forEach(mc => {
+        (lineMachinesInfo[mc] || []).forEach(m => allMachines.push({ ...m, line: mc }));
+      });
+
+      const machinesHTML = `
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-gears text-cyan-600"></i>
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Informasi Seluruh Mesin — ${grp.label} (${grp.badge})</h3>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${allMachines.length} Mesin Terpasang</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+            ${allMachines.map(m => {
+              const badgeCls = m.status === 'Running'
+                ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
+                : m.status === 'Maintenance'
+                  ? 'bg-rose-100 text-rose-700 border-rose-200'
+                  : 'bg-amber-100 text-amber-700 border-amber-200';
+              return `
+                <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50/60 hover:bg-white hover:shadow-xs transition">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300">${m.line}</span>
+                        <p class="text-[11px] font-mono font-bold text-cyan-700 truncate">${m.code}</p>
+                      </div>
+                      <h4 class="font-bold text-xs text-slate-900 leading-snug mt-0.5">${m.name}</h4>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeCls} shrink-0">${m.status}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-600 pt-2 border-t border-slate-200/80 space-y-0.5">
+                    <div class="flex justify-between"><span>${m.tonnage}</span><span>${m.gsph}</span></div>
+                    <div class="truncate">Dies: <b class="font-mono">${m.dies}</b></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div>
+                <h4 class="font-bold text-xs sm:text-sm text-slate-900">Grafik Produksi per Mesin — ${grp.label} (${grp.badge})</h4>
+                <p class="text-[11px] text-slate-500">Perbandingan Total Plan Produksi (pcs), Total Aktual Produksi (pcs), dan Total Time Produksi (jam)</p>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-semibold">
+                <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">Sumbu Kiri: pcs</span>
+                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">Sumbu Kanan: jam</span>
+              </div>
+            </div>
+            <div class="h-60 sm:h-64 relative">
+              <canvas id="machineSummaryChartCanvas"></canvas>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+              ${allMachines.map(m => `
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-700">
+                  <span class="text-[10px] font-bold px-1 rounded bg-slate-800 text-cyan-300">${m.line}</span>
+                  <span class="font-mono font-bold text-cyan-700">${m.code}</span>
+                  <span class="text-slate-400">&mdash;</span>
+                  <span class="font-medium">${m.name}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+
+      const weeklyChartHTML = `
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+          <div class="mb-3">
+            <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Grafik Mingguan — Gabungan ${grp.label}</h3>
+            <p class="text-xs text-slate-500">Perbandingan Plan vs Actual mingguan seluruh sub-line ${grp.badge}</p>
+          </div>
+          <div class="h-60 sm:h-64 relative">
+            <canvas id="weeklyChartCanvas"></canvas>
+          </div>
+        </section>
+      `;
+
+      const subLineTabsHTML = `
+        <section class="bg-slate-900 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div class="text-white px-1">
+            <p class="text-xs font-extrabold text-cyan-400 uppercase tracking-wider">Pilih Sub-Line (Terpisah)</p>
+            <p class="text-[11px] text-slate-300">Untuk Upload Excel, Problem, dan Tabel Production Plan:</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${subLines.map(l => `
+              <button onclick="selectSubLine('${l}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                activeSubLine === l ? 'bg-cyan-400 text-slate-950 shadow-md' : 'bg-slate-800 text-slate-200 hover:bg-slate-700'
+              }">${l.startsWith('BUFF-') ? grp.label : 'Line ' + l}</button>
+            `).join('')}
+          </div>
+        </section>
+      `;
+
+      const lineProblems = appState.problems.filter(p => p.line === activeSubLine);
+      const problemsHTML = `
+        <section class="bg-white rounded-2xl shadow-sm border border-rose-200/80 p-4 sm:p-5 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Informasi Problem — Line ${activeSubLine}</h3>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">${lineProblems.filter(p => p.status === 'Open').length} Open</span>
+            </div>
+            ${isPPIC() ? `
+              <button onclick="openProblemModal('${activeSubLine}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-600 hover:bg-rose-500 text-white transition cursor-pointer self-start sm:self-auto">
+                <i class="fa-solid fa-plus"></i> Tambah Problem
+              </button>
+            ` : `<span class="text-[11px] font-semibold text-slate-400"><i class="fa-solid fa-lock mr-1"></i>Read-Only (Khusus PPIC)</span>`}
+          </div>
+          ${lineProblems.length === 0 ? `
+            <p class="text-xs text-slate-500 bg-slate-50 p-4 rounded-xl border border-dashed border-slate-300 text-center">Tidak ada catatan problem untuk Line ${activeSubLine}.</p>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${lineProblems.map(p => {
+                const sevCls = p.severity === 'Tinggi' ? 'bg-rose-100 text-rose-700 border-rose-200' : p.severity === 'Sedang' ? 'bg-amber-100 text-amber-700 border-amber-200' : 'bg-blue-100 text-blue-700 border-blue-200';
+                const statCls = p.status === 'Open' ? 'bg-rose-600 text-white' : 'bg-emerald-600 text-white';
+                return `
+                  <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50/70 flex flex-col justify-between gap-2">
+                    <div>
+                      <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-bold text-xs sm:text-sm text-slate-900">${p.title}</h4>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statCls} shrink-0">${p.status}</span>
+                      </div>
+                      <p class="text-xs text-slate-600 mt-1">${p.desc}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-200/80 text-[11px]">
+                      <div class="flex items-center gap-2">
+                        <span class="px-1.5 py-0.5 rounded border font-bold ${sevCls}">${p.severity}</span>
+                        <span class="text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${p.time}</span>
+                      </div>
+                      ${isPPIC() ? `
+                        <div class="flex items-center gap-1.5">
+                          <button onclick="toggleProblemStatus('${p.id}')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold cursor-pointer">${p.status === 'Open' ? 'Tandai Solved' : 'Buka Lagi'}</button>
+                          <button onclick="deleteProblemRow('${p.id}')" class="p-1 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </section>
+      `;
+
+      let unissuedAlertHTML = '';
+      if (uploadedWorkbook && unissuedJORows.length > 0) {
+        unissuedAlertHTML = `
+          <div class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <div class="flex items-center gap-2 text-amber-900 font-extrabold text-xs sm:text-sm">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base"></i>
+                <span>Peringatan: ${unissuedJORows.length} JO (Job Order) Belum Ada Issue Material!</span>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">Perlu Tindak Lanjut</span>
+            </div>
+            <div class="overflow-x-auto bg-white rounded-lg border border-amber-200 max-h-48">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead class="bg-amber-100 text-amber-900 font-bold">
+                  <tr>
+                    <th class="px-2.5 py-1.5 border border-amber-200">No</th>
+                    <th class="px-2.5 py-1.5 border border-amber-200">No JO</th>
+                    <th class="px-2.5 py-1.5 border border-amber-200">Part No</th>
+                    <th class="px-2.5 py-1.5 border border-amber-200">Part Name</th>
+                    <th class="px-2.5 py-1.5 border border-amber-200">Status Material</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-amber-100">
+                  ${unissuedJORows.map((u, idx) => `
+                    <tr class="hover:bg-amber-50/60">
+                      <td class="px-2.5 py-1.5 border border-amber-100 text-center font-semibold">${idx + 1}</td>
+                      <td class="px-2.5 py-1.5 border border-amber-100 font-mono font-bold text-rose-700">${u.jo}${u.jo2 ? ` / ${u.jo2}` : ''}</td>
+                      <td class="px-2.5 py-1.5 border border-amber-100 font-mono">${u.partNo}</td>
+                      <td class="px-2.5 py-1.5 border border-amber-100">${u.partName}</td>
+                      <td class="px-2.5 py-1.5 border border-amber-100 font-semibold text-amber-800">${u.statusRaw}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      let parsedPreviewHTML = '';
+      if (uploadedWorkbook && parsedHeaders.length) {
+        parsedPreviewHTML = `
+          ${unissuedAlertHTML}
+          <div class="mt-4 pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <i class="fa-solid fa-file-excel"></i> ${uploadedFileName}
+                </span>
+                <span class="text-xs font-semibold text-slate-500">${parsedRawRows.length} baris terbaca</span>
+                ${parsedSheetNames.length > 1 ? `
+                  <select onchange="changeParsedSheet(this.value)" class="text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-300 bg-white">
+                    ${parsedSheetNames.map(s => `<option value="${s}" ${s === selectedSheetName ? 'selected' : ''}>Sheet: ${s}</option>`).join('')}
+                  </select>
+                ` : ''}
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="importShiftSelect" class="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                  <option value="MALAM">Target: Shift Malam</option>
+                  <option value="PAGI" selected>Target: Shift Pagi</option>
+                </select>
+                <button onclick="importParsedExcelToPlan()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> Simpan ke Production Plan (${activeSubLine})
+                </button>
+                <button onclick="clearParsedExcel()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition cursor-pointer">Batal</button>
+              </div>
+            </div>
+            <div class="overflow-x-auto border-2 border-cyan-400/80 rounded-xl shadow-md max-h-72 bg-white">
+              <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+                <thead class="bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white sticky top-0 z-10 shadow-xs">
+                  <tr>
+                    <th class="px-2.5 py-2.5 font-extrabold text-center border-r border-b-2 border-cyan-300/60 w-10">#</th>
+                    ${parsedHeaders.map(h => `<th class="px-3 py-2.5 font-extrabold tracking-wide border-r border-b-2 border-cyan-300/60 last:border-r-0">${h}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-cyan-200/70">
+                  ${parsedRawRows.slice(0, 50).map((row, rIdx) => `
+                    <tr class="${rIdx % 2 === 0 ? 'bg-white' : 'bg-cyan-50/40'} hover:bg-blue-50/80 transition-colors">
+                      <td class="px-2.5 py-2 text-center font-bold text-cyan-700 bg-cyan-50/70 border-r border-cyan-200/80">${rIdx + 1}</td>
+                      ${parsedHeaders.map((_, i) => `<td class="px-3 py-2 text-slate-700 border-r border-sky-200/70 last:border-r-0">${row[i] ?? ''}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      const excelUploadHTML = `
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 no-print">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-file-arrow-up text-emerald-600"></i>
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Unggah Excel Production Plan (Line ${activeSubLine})</h3>
+            </div>
+            <button onclick="downloadExcelTemplate('${activeSubLine}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer self-start sm:self-auto">
+              <i class="fa-solid fa-download text-blue-600"></i> Download Template Excel
+            </button>
+          </div>
+          ${isPPIC() ? `
+            <div ondragover="handleExcelDragOver(event)" ondragleave="handleExcelDragLeave(event)" ondrop="handleExcelDrop(event)" onclick="document.getElementById('excelFileInput').click()" class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center cursor-pointer hover:border-cyan-500 hover:bg-cyan-50/40 transition">
+              <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleExcelFileSelect(event)" class="hidden" />
+              <i class="fa-solid fa-file-excel text-3xl text-emerald-600 mb-2"></i>
+              <p class="text-xs sm:text-sm font-bold text-slate-800">Klik untuk memilih file Excel atau seret &amp; lepas ke sini</p>
+              <p class="text-[11px] text-slate-500 mt-1">Otomatis mendeteksi kolom <b>ISSUE MATERIAL</b> &amp; menampilkan <b>JO yang belum issue</b></p>
+            </div>
+            ${parsedPreviewHTML}
+          ` : `
+            <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 text-amber-900">
+                <i class="fa-solid fa-lock text-xl text-amber-600"></i>
+                <div>
+                  <p class="text-xs sm:text-sm font-bold">Fitur Upload Excel Terkunci (Mode Produksi)</p>
+                  <p class="text-[11px] text-amber-700">Hanya Tim PPIC yang dapat mengunggah atau mengubah jadwal Excel.</p>
+                </div>
+              </div>
+              <button onclick="openRoleModal()" class="px-3.5 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shrink-0 cursor-pointer">Masuk sebagai PPIC</button>
+            </div>
+          `}
+        </section>
+      `;
+
+      const activeCls = 'bg-slate-900 text-white shadow-sm';
+      const inactiveCls = 'text-slate-600 hover:text-slate-900';
+      const toolbarHTML = `
+        <section class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+            <button onclick="setShiftView('MALAM')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer flex items-center gap-1.5 ${shiftView === 'MALAM' ? activeCls : inactiveCls}"><i class="fa-solid fa-moon"></i> Shift Malam</button>
+            <button onclick="setShiftView('PAGI')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer flex items-center gap-1.5 ${shiftView === 'PAGI' ? activeCls : inactiveCls}"><i class="fa-solid fa-sun"></i> Shift Pagi</button>
+            <button onclick="setShiftView('BOTH')" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer flex items-center gap-1.5 ${shiftView === 'BOTH' ? activeCls : inactiveCls}"><i class="fa-solid fa-columns"></i> Keduanya</button>
+          </div>
+          <div class="relative flex-1 lg:max-w-md">
+            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-sm"></i>
+            <input type="text" id="searchInput" oninput="refreshLineTablesOnly()" placeholder="Cari Part No, Part Name, atau No Job..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white transition" />
+          </div>
+        </section>
+      `;
+
+      const tablesWrapperHTML = `<div id="lineTablesWrapper" class="${shiftView === 'BOTH' ? 'grid grid-cols-1 2xl:grid-cols-2 gap-5' : 'grid grid-cols-1 gap-5'}">${buildLineShiftTablesInner(activeSubLine)}</div>`;
+
+      return machinesHTML + weeklyChartHTML + subLineTabsHTML + problemsHTML + excelUploadHTML + toolbarHTML + tablesWrapperHTML;
+    }
+
+    function buildLineShiftTablesInner(mc) {
+      if (shiftView === 'BOTH') return buildShiftTableHTML(mc, 'MALAM') + buildShiftTableHTML(mc, 'PAGI');
+      if (shiftView === 'MALAM') return buildShiftTableHTML(mc, 'MALAM');
+      return buildShiftTableHTML(mc, 'PAGI');
+    }
+
+    function refreshLineTablesOnly() {
+      const wrapper = document.getElementById('lineTablesWrapper');
+      if (wrapper && LINE_GROUPS[activeMenu]) {
+        wrapper.innerHTML = buildLineShiftTablesInner(activeSubLine);
+      }
+    }
+
+    function buildShiftTableHTML(mc, shift) {
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      let rows = appState.rows.filter(r => r.date === activeDate && r.mc === mc && r.shift === shift);
+      if (q) {
+        rows = rows.filter(r =>
+          (r.partNo || '').toLowerCase().includes(q) ||
+          (r.partName || '').toLowerCase().includes(q) ||
+          (r.job1 || '').toLowerCase().includes(q) ||
+          (r.job2 || '').toLowerCase().includes(q)
+        );
+      }
+
+      const totalPlan = rows.reduce((s, r) => s + (Number(r.plan) || 0), 0);
+      const totalActual = rows.reduce((s, r) => s + (Number(r.actual) || 0), 0);
+      const totalTime = rows.reduce((s, r) => s + (Number(r.time) || 0), 0);
+      const countJob1 = rows.filter(r => r.job1 && r.job1.trim()).length;
+      const countJob2 = rows.filter(r => r.job2 && r.job2.trim()).length;
+      const settingVal = appState.settingDies[`${activeDate}|${shift}|${mc}`] || '';
+      const isBuffing = mc.startsWith('BUFF-');
+      const buffMeta = appState.buffingMeta?.[`${activeDate}|${shift}|${mc}`] || { mp: '', time: '' };
+      const headerBg = shift === 'MALAM' ? 'bg-slate-900' : 'bg-blue-900';
+
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="${headerBg} text-white px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid ${shift === 'MALAM' ? 'fa-moon text-amber-300' : 'fa-sun text-cyan-300'}"></i>
+              <h4 class="font-extrabold text-xs sm:text-sm tracking-wide">${isBuffing ? `PRODUCTION PLAN BUFFING & GERINDA — ${mc}` : `LINE ${mc}`} (SHIFT ${shift})</h4>
+            </div>
+            <button onclick="openAddRowModal('${shift}', '${mc}')" class="no-print text-xs font-bold px-3 py-1 rounded-lg ${isPPIC() ? 'bg-cyan-400 hover:bg-cyan-300 text-slate-950 cursor-pointer' : 'bg-slate-700 text-slate-400 cursor-not-allowed'}" ${isPPIC() ? '' : 'disabled'}>
+              ${isPPIC() ? `+ Job ${shift === 'MALAM' ? 'Malam' : 'Pagi'}` : '<i class="fa-solid fa-lock mr-1"></i>Read-Only'}
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px] sm:text-xs text-left border-collapse whitespace-nowrap">
+              <thead class="bg-cyan-300 text-slate-950 font-extrabold">
+                <tr>
+                  <th class="px-2 py-2 border border-slate-300 text-center" rowspan="2">MC</th>
+                  <th class="px-2 py-2 border border-slate-300 text-center" rowspan="2">NO</th>
+                  <th class="px-2.5 py-2 border border-slate-300" rowspan="2">PART NO</th>
+                  <th class="px-2.5 py-2 border border-slate-300" rowspan="2">PART NAME</th>
+                  <th class="px-2 py-1 border border-slate-300 text-center" colspan="2">NO JOB</th>
+                  ${isBuffing ? '' : '<th class="px-2 py-2 border border-slate-300 text-center" rowspan="2">PROSES</th>'}
+                  <th class="px-2 py-2 border border-slate-300 text-right" rowspan="2">PLAN</th>
+                  <th class="px-2 py-2 border border-slate-300 text-right" rowspan="2">Actual</th>
+                  <th class="px-2 py-2 border border-slate-300 text-right" rowspan="2">TIME</th>
+                  <th class="px-2 py-2 border border-slate-300 text-right" rowspan="2">${isBuffing ? 'JPH' : 'GSPH'}</th>
+                  <th class="px-2 py-2 border border-slate-300 text-center no-print" rowspan="2">AKSI</th>
+                </tr>
+                <tr>
+                  <th class="px-2 py-1 border border-slate-300 text-center bg-cyan-200">JOB 1</th>
+                  <th class="px-2 py-1 border border-slate-300 text-center bg-cyan-200">JOB 2</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${rows.length === 0 ? `
+                  <tr><td colspan="${isBuffing ? 11 : 12}" class="px-4 py-6 text-center text-slate-400">Belum ada data jadwal untuk Line ${mc} Shift ${shift}.</td></tr>
+                ` : rows.map((r, i) => `
+                  <tr class="hover:bg-cyan-50/40">
+                    <td class="px-2 py-1.5 border border-slate-200 font-bold text-center bg-slate-50">${mc}</td>
+                    <td class="px-2 py-1.5 border border-slate-200 text-center">${i + 1}</td>
+                    <td class="px-2.5 py-1.5 border border-slate-200 font-mono font-semibold ${r.highlight ? 'bg-yellow-300 text-slate-950 font-bold' : ''}">${r.partNo}</td>
+                    <td class="px-2.5 py-1.5 border border-slate-200">${r.partName}</td>
+                    <td class="px-2 py-1.5 border border-slate-200 font-mono">${r.job1 || ''}</td>
+                    <td class="px-2 py-1.5 border border-slate-200 font-mono">${r.job2 || ''}</td>
+                    ${isBuffing ? '' : `<td class="px-2 py-1.5 border border-slate-200 text-center">${r.proses || ''}</td>`}
+                    <td class="px-2 py-1.5 border border-slate-200 text-right font-bold">${r.plan}</td>
+                    <td class="px-2 py-1.5 border border-slate-200 text-right font-bold ${r.actual < r.plan ? 'text-amber-600' : 'text-emerald-700'}">${r.actual}</td>
+                    <td class="px-2 py-1.5 border border-slate-200 text-right">${r.time}</td>
+                    <td class="px-2 py-1.5 border border-slate-200 text-right">${r.gsph}</td>
+                    <td class="px-1.5 py-1 border border-slate-200 text-center no-print">
+                      ${isPPIC() ? `
+                        <div class="flex items-center justify-center gap-1">
+                          <button onclick="toggleRowHighlight('${r.id}')" title="Tandai Prioritas (Kuning)" class="p-1 ${r.highlight ? 'text-amber-600 bg-yellow-100' : 'text-slate-400 hover:bg-slate-100'} rounded cursor-pointer"><i class="fa-solid fa-highlighter"></i></button>
+                          <button onclick="openEditRowModal('${r.id}')" class="p-1 text-blue-600 hover:bg-blue-50 rounded cursor-pointer"><i class="fa-solid fa-pen"></i></button>
+                          <button onclick="deleteRow('${r.id}')" class="p-1 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                      ` : `<span class="text-slate-300 text-[10px]"><i class="fa-solid fa-lock"></i></span>`}
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+              <tfoot class="bg-slate-100 font-extrabold text-slate-900">
+                ${isBuffing ? `
+                  <tr>
+                    <td colspan="2" class="px-2 py-2 border border-slate-300 text-center">TOTAL</td>
+                    <td colspan="2" class="px-2.5 py-2 border border-slate-300 text-slate-500 font-semibold text-[11px]">Jumlah Baris: ${rows.length}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center">${countJob1}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center">${countJob2}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-right">${totalPlan.toLocaleString('id-ID')}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-right text-emerald-700">${totalActual.toLocaleString('id-ID')}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-right">${totalTime}</td>
+                    <td colspan="2" class="px-2 py-2 border border-slate-300"></td>
+                  </tr>
+                  <tr class="bg-slate-50">
+                    <td colspan="6" class="px-2 py-1.5 border border-slate-300 text-center tracking-wider">MP (Man Power)</td>
+                    <td colspan="5" class="px-2 py-1.5 border border-slate-300 text-center">
+                      <input type="text" value="${buffMeta.mp || ''}" onchange="updateBuffingMeta('${shift}', '${mc}', 'mp', this.value)" placeholder="0" ${isPPIC() ? '' : 'disabled'} class="w-20 px-2 py-0.5 text-xs font-bold bg-white border border-slate-300 rounded text-center focus:outline-none disabled:bg-slate-200" />
+                    </td>
+                  </tr>
+                  <tr class="bg-slate-50">
+                    <td colspan="6" class="px-2 py-1.5 border border-slate-300 text-center tracking-wider">TIME (Jam Kerja)</td>
+                    <td colspan="5" class="px-2 py-1.5 border border-slate-300 text-center">
+                      <input type="text" value="${buffMeta.time || ''}" onchange="updateBuffingMeta('${shift}', '${mc}', 'time', this.value)" placeholder="0" ${isPPIC() ? '' : 'disabled'} class="w-20 px-2 py-0.5 text-xs font-bold bg-white border border-slate-300 rounded text-center focus:outline-none disabled:bg-slate-200" />
+                    </td>
+                  </tr>
+                ` : `
+                  <tr>
+                    <td colspan="2" class="px-2 py-2 border border-slate-300 text-center">TOTAL</td>
+                    <td colspan="2" class="px-2.5 py-2 border border-slate-300">
+                      <div class="flex items-center gap-2 text-[11px] font-semibold">
+                        <span>Time Setting dies:</span>
+                        <input type="text" value="${settingVal}" onchange="updateSettingDies('${shift}', '${mc}', this.value)" placeholder="0" ${isPPIC() ? '' : 'disabled'} class="w-14 px-1.5 py-0.5 text-[11px] font-bold bg-white border border-slate-300 rounded text-center focus:outline-none disabled:bg-slate-200" />
+                      </div>
+                    </td>
+                    <td class="px-2 py-2 border border-slate-300 text-center">${countJob1}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-center">${countJob2}</td>
+                    <td class="px-2 py-2 border border-slate-300"></td>
+                    <td class="px-2 py-2 border border-slate-300 text-right">${totalPlan.toLocaleString('id-ID')}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-right text-emerald-700">${totalActual.toLocaleString('id-ID')}</td>
+                    <td class="px-2 py-2 border border-slate-300 text-right">${totalTime}</td>
+                    <td colspan="2" class="px-2 py-2 border border-slate-300"></td>
+                  </tr>
+                `}
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== PAGE: HISTORI SEMUA LINE ====================
+    function buildHistoryHTML() {
+      return `
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="histLineFilter" onchange="renderHistoryTableOnly()" class="px-3 py-2 text-xs font-bold border border-slate-300 rounded-xl bg-slate-50">
+                <option value="ALL">Semua Line</option>
+                ${LINE_IDS.map(l => `<option value="${l}">Line ${l}</option>`).join('')}
+              </select>
+              <select id="histShiftFilter" onchange="renderHistoryTableOnly()" class="px-3 py-2 text-xs font-bold border border-slate-300 rounded-xl bg-slate-50">
+                <option value="ALL">Semua Shift</option>
+                <option value="MALAM">Shift Malam</option>
+                <option value="PAGI">Shift Pagi</option>
+              </select>
+            </div>
+            <div class="relative md:w-72">
+              <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
+              <input type="text" id="histSearch" oninput="renderHistoryTableOnly()" placeholder="Cari file atau tanggal..." class="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+            </div>
+          </div>
+          <div id="historyTableWrapper" class="overflow-x-auto border border-slate-200 rounded-xl"></div>
+        </section>
+      `;
+    }
+
+    function renderHistoryTableOnly() {
+      const wrap = document.getElementById('historyTableWrapper');
+      if (!wrap) return;
+      const lf = document.getElementById('histLineFilter')?.value || 'ALL';
+      const sf = document.getElementById('histShiftFilter')?.value || 'ALL';
+      const q = (document.getElementById('histSearch')?.value || '').trim().toLowerCase();
+
+      let list = appState.history;
+      if (lf !== 'ALL') list = list.filter(h => h.line === lf);
+      if (sf !== 'ALL') list = list.filter(h => h.shift === sf);
+      if (q) list = list.filter(h => (h.fileName || '').toLowerCase().includes(q) || (h.date || '').toLowerCase().includes(q));
+
+      wrap.innerHTML = `
+        <table class="w-full text-xs text-left border-collapse whitespace-nowrap">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="px-3 py-2.5">WAKTU IMPOR</th>
+              <th class="px-3 py-2.5">TANGGAL PLAN</th>
+              <th class="px-3 py-2.5">LINE / SHIFT</th>
+              <th class="px-3 py-2.5">NAMA FILE</th>
+              <th class="px-3 py-2.5 text-right">BARIS</th>
+              <th class="px-3 py-2.5 text-right">PLAN</th>
+              <th class="px-3 py-2.5 text-right">AKTUAL</th>
+              <th class="px-3 py-2.5 text-center">AKSI</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            ${list.length === 0 ? `
+              <tr><td colspan="8" class="px-4 py-6 text-center text-slate-400">Belum ada riwayat impor yang sesuai filter.</td></tr>
+            ` : list.map(h => `
+              <tr class="hover:bg-slate-50">
+                <td class="px-3 py-2 text-slate-600">${h.timestamp}</td>
+                <td class="px-3 py-2 font-bold">${h.date}</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-300 font-bold">${h.line}</span> <span class="text-slate-500 font-semibold">${h.shift}</span></td>
+                <td class="px-3 py-2 font-mono text-cyan-700 font-semibold">${h.fileName}</td>
+                <td class="px-3 py-2 text-right font-bold">${h.rowCount}</td>
+                <td class="px-3 py-2 text-right font-bold">${(h.totalPlan || 0).toLocaleString('id-ID')}</td>
+                <td class="px-3 py-2 text-right font-bold text-emerald-700">${(h.totalActual || 0).toLocaleString('id-ID')}</td>
+                <td class="px-3 py-2 text-center">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button onclick="openHistoryDetail('${h.id}')" class="px-2.5 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 font-bold cursor-pointer">
+                      <i class="fa-solid fa-eye mr-1"></i>Lihat Histori
+                    </button>
+                    ${isPPIC() ? `<button onclick="deleteHistoryRecord('${h.id}')" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ''}
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // ==================== CHARTS ====================
+    function renderWeeklyChart(groupId = null) {
+      const canvas = document.getElementById('weeklyChartCanvas');
+      if (!canvas) return;
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+
+      const targetLines = groupId && LINE_GROUPS[groupId] ? LINE_GROUPS[groupId].subLines : LINE_IDS;
+      const planSum = [0, 0, 0, 0];
+      const actualSum = [0, 0, 0, 0];
+      targetLines.forEach(l => {
+        const d = weeklyBaseData[l];
+        if (!d) return;
+        for (let i = 0; i < 4; i++) {
+          planSum[i] += d.plan[i];
+          actualSum[i] += d.actual[i];
+        }
+      });
+
+      weeklyChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: WEEKLY_LABELS,
+          datasets: [
+            { label: 'Total PLAN (pcs)', data: planSum, backgroundColor: 'rgba(59, 130, 246, 0.85)', borderRadius: 6 },
+            { label: 'Total ACTUAL (pcs)', data: actualSum, backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top' } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function renderMachineSummaryChart(groupId = 'A1') {
+      const canvas = document.getElementById('machineSummaryChartCanvas');
+      if (!canvas) return;
+      if (machineChartInstance) machineChartInstance.destroy();
+
+      const targetLines = LINE_GROUPS[groupId] ? LINE_GROUPS[groupId].subLines : LINE_GROUPS['A1'].subLines;
+      const machines = [];
+      targetLines.forEach(l => (lineMachinesInfo[l] || []).forEach(m => machines.push({ ...m, line: l })));
+
+      const labels = machines.map(m => `${m.line}: ${m.code}`);
+      const planData = [];
+      const actualData = [];
+      const timeData = [];
+
+      machines.forEach(m => {
+        const lineRows = appState.rows.filter(r => r.date === activeDate && r.mc === m.line);
+        const count = (lineMachinesInfo[m.line] || []).length || 1;
+        planData.push(Math.round(lineRows.reduce((s, r) => s + (Number(r.plan) || 0), 0) / count));
+        actualData.push(Math.round(lineRows.reduce((s, r) => s + (Number(r.actual) || 0), 0) / count));
+        timeData.push(Math.round((lineRows.reduce((s, r) => s + (Number(r.time) || 0), 0) / count) * 10) / 10);
+      });
+
+      machineChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Plan (pcs)', data: planData, backgroundColor: 'rgba(59, 130, 246, 0.85)', borderRadius: 5, yAxisID: 'y' },
+            { label: 'Aktual (pcs)', data: actualData, backgroundColor: 'rgba(16, 185, 129, 0.85)', borderRadius: 5, yAxisID: 'y' },
+            { label: 'Time (jam)', data: timeData, type: 'line', borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2.5, tension: 0.3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  return `${machines[idx].line} — ${machines[idx].name}`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: { type: 'linear', position: 'left', beginAtZero: true, title: { display: true, text: 'pcs' } },
+            y1: { type: 'linear', position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'jam' } }
+          }
+        }
+      });
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateLineSelects();
+      loadLocalState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
